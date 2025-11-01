@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Order Details | ElectroMart{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-950 py-12 px-6 flex justify-center">
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl w-full max-w-4xl p-8 text-white">
+    
+    <h2 class="text-3xl font-bold mb-6 text-amber-400">Order Details</h2>
+
+    <div class="grid sm:grid-cols-2 gap-4 mb-8 text-sm">
+      <p><span class="text-gray-400">Order Reference:</span> 
+        <span class="text-amber-400 font-semibold">{{ order.reference }}</span>
+      </p>
+      <p><span class="text-gray-400">Order Date:</span> {{ order.created_at|date:"Y-m-d H:i" }}</p>
+      <p><span class="text-gray-400">Total Amount:</span> 
+        <span class="text-amber-400 font-semibold">Ksh {{ total }}</span>
+      </p>
+      <p><span class="text-gray-400">Email:</span> {{ order.email }}</p>
+      <p><span class="text-gray-400">Phone:</span> {{ order.phone_number }}</p>
+      <p><span class="text-gray-400">Address:</span> {{ order.address }}</p>
+    </div>
+
+    <div class="mb-6">
+      <span class="text-gray-400 font-medium">Payment:</span>
+      {% if order.paid %}
+        <span class="bg-green-600/80 text-white py-1 px-3 rounded-full text-xs font-semibold ml-2">Paid</span>
+      {% else %}
+        <span class="bg-yellow-600/80 text-white py-1 px-3 rounded-full text-xs font-semibold ml-2">Pending</span>
+      {% endif %}
+      
+      <span class="ml-4 text-gray-400 font-medium">Status:</span>
+      {% if order.status == "Processing" %}
+        <span class="bg-blue-600/80 text-white py-1 px-3 rounded-full text-xs font-semibold ml-2">Processing</span>
+      {% elif order.status == "Delivered" %}
+        <span class="bg-green-700/80 text-white py-1 px-3 rounded-full text-xs font-semibold ml-2">Delivered</span>
+      {% elif order.status == "Cancelled" %}
+        <span class="bg-red-700/80 text-white py-1 px-3 rounded-full text-xs font-semibold ml-2">Cancelled</span>
+      {% else %}
+        <span class="bg-gray-700/80 text-white py-1 px-3 rounded-full text-xs font-semibold ml-2">{{ order.status }}</span>
+      {% endif %}
+    </div>
+
+    <h3 class="text-2xl font-semibold mb-4 text-amber-400">Items in Order</h3>
+
+    {% if items %}
+      <div class="overflow-x-auto rounded-lg border border-gray-800">
+        <table class="min-w-full text-sm text-left">
+          <thead class="bg-gray-800 text-amber-300 uppercase tracking-wide">
+            <tr>
+              <th class="py-3 px-4">Product</th>
+              <th class="py-3 px-4">Quantity</th>
+              <th class="py-3 px-4">Unit Price</th>
+              <th class="py-3 px-4">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-800">
+            {% for item in items %}
+            <tr class="hover:bg-gray-800 transition duration-200 ease-in-out">
+              <td class="py-3 px-4">{{ item.product.name }}</td>
+              <td class="py-3 px-4">{{ item.quantity }}</td>
+              <td class="py-3 px-4">Ksh {{ item.price }}</td>
+              <td class="py-3 px-4 text-amber-400">Ksh {{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-gray-400 mt-4">No items found in this order.</p>
+    {% endif %}
+
+    <div class="flex justify-between items-center mt-10">
+      <a href="{% url 'payments:my_orders' %}"
+         class="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-2 transition">
+        ← Back to My Orders
+      </a>
+
+      {% if not order.paid and order.status == "Pending" %}
+      <a href="{% url 'payments:payment_pending' order.payments.first.id %}"
+         class="bg-amber-600 hover:bg-amber-500 text-white px-5 py-2 rounded-lg font-semibold transition">
+        Retry Payment
+      </a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

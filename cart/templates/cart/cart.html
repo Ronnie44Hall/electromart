@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Your Cart{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-yellow-400 mb-4">Your Cart</h1>
+
+{% if cart_items %}
+  {% for item in cart_items %}
+    <div class="cart-item">
+      <h3>{{ item.product.name }}</h3>
+      <p>Ksh {{ item.product.price|floatformat:2|intcomma }} × {{ item.quantity }}</p>
+    </div>
+  {% endfor %}
+  <p><strong>Total: Ksh {{ total_price|floatformat:2|intcomma }}</strong></p>
+  <a href="{% url 'checkout_placeholder' %}" class="btn">Checkout</a>
+{% else %}
+  <p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Payment Failed | ElectroMart{% endblock %}
+{% block content %}
+<div class="flex flex-col items-center justify-center h-[80vh] text-center text-white">
+  <h2 class="text-4xl font-bold text-red-500 mb-4">Payment Failed</h2>
+  <p class="text-gray-300 mb-6">Unfortunately, your payment of <strong>Ksh {{ amount|floatformat:2|intcomma }}</strong> could not be processed.</p>
+  <a href="{% url 'cart:cart_view' %}" class="bg-amber-400 text-[#0d1b2a] font-semibold px-6 py-2 rounded-xl hover:bg-amber-300 transition">Try Again</a>
+</div>
+{% endblock %}

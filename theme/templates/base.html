@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ElectroMart Kenya{% endblock %}</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+
+  <!-- TailwindCSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+  <!-- Font Awesome -->
+  <script src="https://kit.fontawesome.com/a2d9d6a66f.js" crossorigin="anonymous"></script>
+</head>
+
+<body class="bg-gray-950 text-gray-200 flex flex-col min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav id="navbar" class="fixed w-full top-0 left-0 bg-transparent text-gray-200 backdrop-blur-md transition-all duration-500 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+      <!-- LOGO -->
+      <a href="{% url 'products:home' %}" class="text-2xl font-extrabold text-amber-400 hover:text-amber-300 transition">
+        ElectroMart
+      </a>
+
+      <!-- DESKTOP MENU -->
+      <div class="hidden md:flex space-x-8 font-semibold">
+        <a href="{% url 'products:home' %}" class="hover:text-amber-400">Home</a>
+        <a href="{% url 'products:product_list' %}" class="hover:text-amber-400">Products</a>
+
+        <!-- 🛒 CART WITH BADGE -->
+        <a href="{% url 'cart:cart_view' %}" class="relative inline-flex items-center">
+          <i class="fa fa-shopping-cart text-white text-2xl relative z-10"></i>
+          {% if cart|length > 0 %}
+          <span class="absolute top-0 right-0 translate-x-3 -translate-y-2 bg-amber-400 text-black text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center z-20 ring-2 ring-gray-950">
+            {{ cart|length }}
+          </span>
+          {% endif %}
+          <span class="ml-2 text-white font-semibold">Cart</span>
+        </a>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'payments:my_orders' %}" class="hover:text-amber-400">My Orders</a>
+          {% if user.is_staff %}
+            <a href="{% url 'payments:pending_payments' %}" class="hover:text-red-400 font-bold">Pending Payments</a>
+          {% endif %}
+        {% endif %}
+
+        <a href="{% url 'pages:about' %}" class="hover:text-amber-400">About</a>
+        <a href="{% url 'pages:contact' %}" class="hover:text-amber-400">Contact</a>
+      </div>
+
+      <!-- USER AUTH LINKS -->
+      <div class="hidden md:flex items-center space-x-4">
+        {% if user.is_authenticated %}
+          <span class="text-amber-300 font-semibold">Hi, {{ user.username }}</span>
+          <a href="{% url 'accounts:logout' %}" class="bg-amber-600 text-white font-semibold px-6 py-3 rounded-md hover:bg-amber-500 transition">
+            Logout
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="text-amber-300 hover:text-amber-200 font-semibold">Login</a>
+          <a href="{% url 'accounts:register' %}" class="bg-amber-600 text-white font-semibold px-6 py-3 rounded-md hover:bg-amber-500 transition">Register</a>
+        {% endif %}
+      </div>
+
+      <!-- MOBILE MENU BUTTON -->
+      <button id="menu-btn" class="md:hidden bg-amber-400 p-2 rounded-md focus:outline-none">
+  <i class="fas fa-bars text-gray-900 text-2xl"></i>
+</button>
+
+    </div>
+
+    <!-- STAFF MODE INDICATOR -->
+    {% if user.is_staff %}
+    <div class="bg-yellow-500 text-gray-900 text-center py-1 text-sm font-semibold">
+      Staff Mode Active — You can simulate payments
+    </div>
+    {% endif %}
+
+    <!-- MOBILE DROPDOWN MENU -->
+    <div id="mobile-menu" class="hidden bg-gray-900 text-white md:hidden">
+      <ul class="flex flex-col space-y-4 px-6 py-4 text-lg font-semibold border-t border-gray-700">
+        <a href="{% url 'products:home' %}" class="hover:text-amber-400">Home</a>
+        <a href="{% url 'products:product_list' %}" class="hover:text-amber-400">Products</a>
+        <a href="{% url 'cart:cart_view' %}" class="hover:text-amber-400">Cart ({{ cart|length }})</a>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'payments:my_orders' %}" class="hover:text-amber-400">My Orders</a>
+          {% if user.is_staff %}
+            <a href="{% url 'payments:pending_payments' %}" class="hover:text-red-400">Pending Payments</a>
+          {% endif %}
+        {% endif %}
+
+        <a href="{% url 'pages:about' %}" class="hover:text-amber-400">About</a>
+        <a href="{% url 'pages:contact' %}" class="hover:text-amber-400">Contact</a>
+
+        {% if user.is_authenticated %}
+          <hr class="border-gray-700" />
+          <span class="text-amber-300 font-semibold">Hi, {{ user.username }}</span>
+          <a href="{% url 'accounts:logout' %}" class="bg-amber-600 text-white text-center font-semibold px-6 py-2 rounded-md hover:bg-amber-500 transition">
+            Logout
+          </a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="hover:text-amber-300">Login</a>
+          <a href="{% url 'accounts:register' %}" class="bg-amber-600 text-white text-center font-semibold px-6 py-2 rounded-md hover:bg-amber-500 transition">
+            Register
+          </a>
+        {% endif %}
+      </ul>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow pt-28">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-900 text-gray-400 py-10 mt-10">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-10">
+      <div>
+        <h3 class="text-xl font-bold text-white mb-4">ElectroMart Kenya</h3>
+        <p>Top quality gadgets, best prices, and fast delivery across Kenya 🇰🇪.</p>
+      </div>
+      <div>
+        <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+        <ul>
+          <li><a href="{% url 'products:home' %}" class="hover:text-amber-400">Home</a></li>
+          <li><a href="{% url 'products:product_list' %}" class="hover:text-amber-400">Products</a></li>
+          <li><a href="{% url 'payments:my_orders' %}" class="hover:text-amber-400">My Orders</a></li>
+          {% if user.is_staff %}
+          <li><a href="{% url 'payments:pending_payments' %}" class="hover:text-red-400">Pending Payments</a></li>
+          {% endif %}
+          <li><a href="{% url 'pages:about' %}" class="hover:text-amber-400">About</a></li>
+          <li><a href="{% url 'pages:contact' %}" class="hover:text-amber-400">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-lg font-semibold text-white mb-4">Contact Us</h4>
+        <p>Email: support@electromart.co.ke</p>
+        <p>Phone: +254 700000000</p>
+      </div>
+    </div>
+    <div class="text-center mt-8 text-sm text-gray-500">
+      &copy; {{ now|date:"Y" }} ElectroMart Kenya. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT: Toggle Mobile Menu -->
+  <script>
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+  </script>
+</body>
+</html>

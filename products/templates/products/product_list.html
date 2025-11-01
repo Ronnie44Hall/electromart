@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+    {% for product in products %}
+      <div class="bg-gray-800 rounded-lg shadow-lg p-4">
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover rounded-md mb-4">
+        <h3 class="text-lg font-semibold text-amber-400">{{ product.name }}</h3>
+       <p class="text-gray-300">{{ product.formatted_price }}</p>
+        <a href="{% url 'products:product_detail' product.id %}"
+   class="bg-amber-500 text-white px-4 py-2 rounded hover:bg-amber-600">
+   View
+</a>
+
+      </div>
+    {% empty %}
+      <p class="text-center text-gray-400">No products available right now.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My Orders | ElectroMart{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto mt-12 bg-[#0d1b2a] shadow-xl rounded-2xl p-8 text-white">
+  <h2 class="text-3xl font-bold mb-6 text-amber-400">My Orders</h2>
+
+  {% if orders %}
+    <table class="min-w-full text-left rounded-lg overflow-hidden">
+      <thead class="bg-[#1b263b] text-amber-300">
+        <tr>
+          <th class="py-3 px-4">Order #</th>
+          <th class="py-3 px-4">Date</th>
+          <th class="py-3 px-4">Total</th>
+          <th class="py-3 px-4">Status</th>
+          <th class="py-3 px-4">Action</th>
+        </tr>
+      </thead>
+      <tbody class="bg-[#1e3a5f] divide-y divide-[#0d1b2a]">
+        {% for order in orders %}
+        <tr class="hover:bg-[#243b63] transition">
+          <td class="py-3 px-4">{{ order.id }}</td>
+          <td class="py-3 px-4">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+          <td class="py-3 px-4 font-semibold text-amber-400">Ksh {{ order.total|floatformat:2|intcomma }}</td>
+          <td class="py-3 px-4">
+            {% if order.paid %}
+              <span class="bg-green-600 text-white py-1 px-3 rounded-full text-sm">Paid</span>
+            {% else %}
+              <span class="bg-yellow-500 text-white py-1 px-3 rounded-full text-sm">Pending</span>
+            {% endif %}
+          </td>
+          <td class="py-3 px-4">
+            <a href="{% url 'payments:order_detail' order.id %}" class="text-amber-300 hover:text-amber-200 font-medium">View Details</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-gray-300 text-center mt-6">You haven’t placed any orders yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

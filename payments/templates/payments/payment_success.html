@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Payment Successful | ElectroMart{% endblock %}
+{% block content %}
+<div class="flex flex-col items-center justify-center h-[80vh] text-center text-white">
+  <h2 class="text-4xl font-bold text-green-400 mb-4">Payment Successful!</h2>
+  <p class="text-gray-300 mb-6">Thank you for your purchase. You’ve successfully paid <strong>Ksh {{ amount|floatformat:2|intcomma }}</strong>.</p>
+  <a href="{% url 'payments:my_orders' %}" class="bg-amber-400 text-[#0d1b2a] font-semibold px-6 py-2 rounded-xl hover:bg-amber-300 transition">View My Orders</a>
+</div>
+{% endblock %}

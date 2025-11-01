@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Payment Simulation Result | ElectroMart{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[80vh] bg-gray-950 px-6">
+  <div class="bg-gray-900 p-10 rounded-2xl shadow-2xl text-center w-full max-w-md border border-gray-800">
+    
+    {% if error %}
+      <div class="text-red-500 text-6xl mb-4 animate-pulse">⚠️</div>
+      <h2 class="text-2xl font-bold text-red-400 mb-3">Simulation Failed</h2>
+      <p class="text-gray-300">{{ error }}</p>
+
+    {% else %}
+      {% if status == "success" %}
+        <div class="text-green-500 text-6xl mb-4 animate-bounce">✅</div>
+        <h2 class="text-2xl font-bold text-green-400 mb-3">Payment Successful!</h2>
+        <p class="text-gray-300">
+          Payment <span class="font-semibold text-white">#{{ payment.id }}</span> for order 
+          <span class="font-semibold text-amber-400">{{ payment.order.reference }}</span> 
+          has been marked as <span class="font-semibold text-green-400">successful</span>.
+        </p>
+      {% elif status == "failed" %}
+        <div class="text-red-500 text-6xl mb-4 animate-bounce">❌</div>
+        <h2 class="text-2xl font-bold text-red-400 mb-3">Payment Failed</h2>
+        <p class="text-gray-300">
+          Payment <span class="font-semibold text-white">#{{ payment.id }}</span> for order 
+          <span class="font-semibold text-amber-400">{{ payment.order.reference }}</span> 
+          has been marked as <span class="font-semibold text-red-400">failed</span>.
+        </p>
+      {% endif %}
+    {% endif %}
+
+    <!-- 🔘 Buttons -->
+    <div class="mt-10 flex justify-center gap-4">
+      <a href="{% url 'payments:pending_payments' %}"
+         class="bg-amber-500 hover:bg-amber-400 text-black px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-amber-400/40 transition duration-300">
+        Back to Pending
+      </a>
+      <a href="{% url 'admin:index' %}"
+         class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold transition duration-300">
+        Admin Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

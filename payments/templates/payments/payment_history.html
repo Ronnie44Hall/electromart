@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}M-Pesa Payment History | ElectroMart{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto p-8 bg-gray-950 text-gray-200 rounded-2xl shadow-2xl">
+  <h1 class="text-3xl font-bold mb-8 text-amber-400 text-center">📜 M-Pesa Payment History</h1>
+
+  {% if payments %}
+    <div class="overflow-x-auto border border-gray-800 rounded-2xl shadow-inner">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-gray-900 text-amber-400 uppercase text-xs font-semibold">
+          <tr>
+            <th class="py-3 px-4">ID</th>
+            <th class="py-3 px-4">Order Ref</th>
+            <th class="py-3 px-4">User</th>
+            <th class="py-3 px-4">Phone</th>
+            <th class="py-3 px-4">Amount (KSh)</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4">Date</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-800">
+          {% for payment in payments %}
+          <tr class="hover:bg-gray-900 transition duration-200">
+            <td class="py-3 px-4 text-gray-400">{{ payment.id }}</td>
+            <td class="py-3 px-4 text-amber-300 font-semibold">{{ payment.order.reference }}</td>
+            <td class="py-3 px-4">{{ payment.order.user.username }}</td>
+            <td class="py-3 px-4">{{ payment.phone_number }}</td>
+            <td class="py-3 px-4 font-medium text-amber-400">{{ payment.amount }}</td>
+            <td class="py-3 px-4">
+              {% if payment.status == "success" %}
+                <span class="bg-green-600/90 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-md">Success</span>
+              {% elif payment.status == "failed" %}
+                <span class="bg-red-600/90 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-md">Failed</span>
+              {% else %}
+                <span class="bg-yellow-500/80 text-black px-3 py-1 rounded-full text-xs font-semibold shadow-md">Pending</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-gray-400 text-sm">{{ payment.created_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-center text-gray-400 mt-10">No payments have been simulated yet.</p>
+  {% endif %}
+
+  <div class="mt-8 text-center">
+  <a href="{% url 'payments:my_orders' %}">My Orders</a>
+
+  </a>
+</div>
+
+</div>
+{% endblock %}

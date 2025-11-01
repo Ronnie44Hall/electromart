@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Pending Payments | ElectroMart{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-12">
+  <h1 class="text-3xl font-bold text-amber-400 mb-6">Pending Payments</h1>
+
+  {% if pending_payments %}
+  <div class="overflow-x-auto bg-gray-900 rounded-lg shadow-lg">
+    <table class="min-w-full text-left text-sm text-gray-200">
+      <thead class="bg-gray-800 text-amber-300 uppercase text-xs">
+        <tr>
+          <th class="py-3 px-4">#</th>
+          <th class="py-3 px-4">Order</th>
+          <th class="py-3 px-4">Customer</th>
+          <th class="py-3 px-4">Amount (KSh)</th>
+          <th class="py-3 px-4">Phone</th>
+          <th class="py-3 px-4">Created</th>
+          <th class="py-3 px-4 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-800">
+        {% for p in pending_payments %}
+        <tr class="hover:bg-gray-800 transition">
+          <td class="py-3 px-4 font-semibold text-gray-400">#{{ p.id }}</td>
+          <td class="py-3 px-4">
+            <a href="{% url 'admin:payments_order_change' p.order.id %}"
+               class="text-amber-400 hover:text-amber-300 font-medium">
+              {{ p.order.reference }}
+            </a>
+          </td>
+          <td class="py-3 px-4">{{ p.order.full_name|default:"-" }}</td>
+          <td class="py-3 px-4 font-semibold">{{ p.amount }}</td>
+          <td class="py-3 px-4">{{ p.phone_number }}</td>
+          <td class="py-3 px-4 text-gray-400">{{ p.created_at|date:"M d, Y H:i" }}</td>
+          <td class="py-3 px-4 text-center space-x-2">
+            <form action="{% url 'payments:mpesa_callback_simulate' %}" method="post" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="payment_id" value="{{ p.id }}">
+              <input type="hidden" name="status" value="success">
+              <button type="submit"
+                class="bg-green-600 hover:bg-green-500 px-3 py-1 rounded text-white font-semibold text-xs">
+                ✅ Success
+              </button>
+            </form>
+
+            <form action="{% url 'payments:mpesa_callback_simulate' %}" method="post" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="payment_id" value="{{ p.id }}">
+              <input type="hidden" name="status" value="failed">
+              <button type="submit"
+                class="bg-red-600 hover:bg-red-500 px-3 py-1 rounded text-white font-semibold text-xs">
+                ❌ Fail
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="bg-gray-900 rounded-lg p-8 text-center shadow-lg">
+    <p class="text-gray-400 text-lg">🎉 No pending payments right now!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

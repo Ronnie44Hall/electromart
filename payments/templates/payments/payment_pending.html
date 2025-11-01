@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Payment Pending | ElectroMart{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-950 px-6 py-12">
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl p-10 max-w-lg w-full text-center">
+    <h2 class="text-3xl font-bold text-amber-400 mb-4">Payment Pending</h2>
+    <p class="text-gray-300 mb-6">
+      Your M-Pesa payment request has been created successfully.<br>
+      Please wait while our system confirms your payment.
+    </p>
+
+    <!-- Payment info -->
+    <div class="text-left bg-gray-800 p-4 rounded-lg text-sm mb-6 border border-gray-700">
+      <p><strong class="text-gray-400">Order Ref:</strong> 
+        <span class="text-white">{{ payment.order.reference }}</span>
+      </p>
+      <p><strong class="text-gray-400">Amount:</strong> 
+        <span class="text-amber-400">Ksh {{ payment.amount }}</span>
+      </p>
+      <p><strong class="text-gray-400">Status:</strong>
+        <span id="payment-status" class="text-yellow-400 font-medium">
+          {{ payment.status|capfirst }}
+        </span>
+      </p>
+    </div>
+
+    <!-- Spinner -->
+    <div id="checking" class="flex justify-center items-center text-gray-400 mb-6">
+      <svg class="animate-spin h-5 w-5 mr-2 text-amber-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+      </svg>
+      <span>Checking payment status...</span>
+    </div>
+
+    <a href="{% url 'payments:my_orders' %}" 
+       class="inline-block bg-amber-600 hover:bg-amber-500 text-white px-6 py-3 rounded-lg font-semibold transition duration-300">
+      Go to My Orders
+    </a>
+  </div>
+</div>
+
+<!-- 🔁 Auto-refresh Script -->
+<script>
+(function() {
+  const paymentId = "{{ payment.id }}";
+  const statusSpan = document.getElementById("payment-status");
+
+  async function checkStatus() {
+    try {
+      // ✅ CORRECT URL — matches Django route `/payments/api/payment-status/<id>/`
+      const response = await fetch(`/payments/api/payment-status/${paymentId}/`);
+      if (!response.ok) return;
+      const data = await response.json();
+
+      // Update text
+      const newStatus = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+      if (newStatus !== statusSpan.textContent.trim()) {
+        statusSpan.textContent = newStatus;
+      }
+
+      // Redirects
+      if (data.status === "success") {
+        window.location.href = "{% url 'payments:payment_success' %}";
+      } else if (data.status === "failed") {
+        window.location.href = "{% url 'payments:payment_failed' %}";
+      }
+    } catch (err) {
+      console.error("Failed to check payment status:", err);
+    }
+  }
+
+  // Poll every 5 seconds
+  setInterval(checkStatus, 5000);
+})();
+</script>
+{% endblock %}

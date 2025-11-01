@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout | ElectroMart{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-950 flex items-center justify-center py-12 px-6">
+  <div class="bg-gray-900 w-full max-w-2xl p-10 rounded-2xl shadow-2xl border border-gray-800">
+    <h2 class="text-3xl font-extrabold text-amber-400 text-center mb-6">Checkout</h2>
+
+    <form method="POST" id="checkout-form" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Full Name -->
+      <div>
+        <label for="full_name" class="block text-sm font-semibold text-gray-300 mb-2">Full Name</label>
+        <input type="text" name="full_name" id="full_name"
+               value="{{ user.get_full_name|default:user.username }}"
+               class="w-full p-3 rounded-md bg-gray-800 border border-gray-700 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block text-sm font-semibold text-gray-300 mb-2">Email</label>
+        <input type="email" name="email" id="email"
+               value="{{ user.email }}"
+               placeholder="you@example.com"
+               class="w-full p-3 rounded-md bg-gray-800 border border-gray-700 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label for="phone_number" class="block text-sm font-semibold text-gray-300 mb-2">Phone Number</label>
+        <input type="text" name="phone_number" id="phone_number"
+               placeholder="07XXXXXXXX"
+               class="w-full p-3 rounded-md bg-gray-800 border border-gray-700 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required>
+      </div>
+
+      <!-- Address -->
+      <div>
+        <label for="address" class="block text-sm font-semibold text-gray-300 mb-2">Address</label>
+        <textarea name="address" id="address" rows="3"
+                  placeholder="Your delivery address"
+                  class="w-full p-3 rounded-md bg-gray-800 border border-gray-700 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" required></textarea>
+      </div>
+
+      <!-- Total -->
+      <div class="flex justify-between mt-6 text-lg font-semibold text-white">
+        <span>Total:</span>
+        <span>Ksh {{ total|floatformat:2 }}</span>
+      </div>
+
+      <!-- Submit -->
+      <div class="text-center mt-8">
+        <button id="checkout-btn" type="submit"
+                class="inline-flex items-center justify-center bg-amber-600 hover:bg-amber-500 text-white font-semibold px-8 py-3 rounded-lg shadow-lg transform hover:scale-105 transition duration-300 ease-in-out">
+          <svg id="btn-spinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="btn-text">Place Order</span>
+        </button>
+      </div>
+    </form>
+
+    <p class="mt-4 text-xs text-gray-500">By placing this order you will be redirected to a simulated M-Pesa confirmation. The order is created immediately and payment will be processed automatically.</p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const form = document.getElementById('checkout-form');
+    const btn = document.getElementById('checkout-btn');
+    const spinner = document.getElementById('btn-spinner');
+    const btnText = document.getElementById('btn-text');
+
+    form.addEventListener('submit', function() {
+      // disable button to avoid double submit
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'Processing...';
+    });
+  })();
+</script>
+{% endblock %}
